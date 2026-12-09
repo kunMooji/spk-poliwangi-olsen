@@ -27,7 +27,26 @@
              initial: {{ Js::from($initial) }},
              autosaveUrl: '{{ route('assessments.answers.autosave', $assessment) }}',
          })"
-         x-init="init()">
+         x-init="init()"
+         @pageshow.window="submitting = false">
+
+        {{-- Layar tunggu setelah jawaban dikirim; kembali lewat tombol Back
+             (bfcache) memulihkan halaman, jadi layar ini ditutup lagi di pageshow. --}}
+        <template x-teleport="body">
+            <div x-show="submitting" x-cloak x-transition.opacity.duration.300ms
+                 class="page-loader flex-col gap-14 px-6 text-center" role="status" aria-live="polite">
+                <div class="page-loader-rings">
+                    <span class="page-loader-ring"></span>
+                    <span class="page-loader-ring"></span>
+                    <span class="page-loader-ring"></span>
+                    <img src="{{ asset('images/poliwangi_logo.png') }}" alt="" class="page-loader-logo">
+                </div>
+                <div>
+                    <p class="text-lg font-bold tracking-tight text-ink-900 dark:text-porcelain-50">Memeriksa jawabanmu</p>
+                    <p class="mt-1 text-sm text-ink-600 dark:text-porcelain-200/75">Hasilmu muncul sebentar lagi.</p>
+                </div>
+            </div>
+        </template>
 
         <div class="mx-auto max-w-none px-5 sm:px-8 lg:px-10 xl:px-12">
             <x-flash />
@@ -153,7 +172,7 @@
                             Kembali ke Nilai Mapel
                         </a>
 
-                        <button type="submit" :disabled="!isComplete"
+                        <button type="submit" :disabled="!isComplete || submitting"
                                 class="w-full rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-gray-300 dark:disabled:bg-gray-600 sm:w-auto">
                             Proses &amp; Lihat Hasil
                         </button>
@@ -176,6 +195,7 @@
                     autosaveUrl,
                     answers: {},
                     saveState: 'idle',
+                    submitting: false,
                     saveMessage: '',
                     timer: null,
                     pending: false,
@@ -313,6 +333,12 @@
                         }
 
                         localStorage.removeItem(this.storageKey);
+
+                        // Tahan sebentar supaya layar tunggu sempat terlihat, meski server cepat.
+                        event.preventDefault();
+                        this.submitting = true;
+                        const form = event.target;
+                        setTimeout(() => form.submit(), 1400);
                     },
                 };
             }
