@@ -94,7 +94,7 @@ class AssessmentController extends Controller
                 ->values(),
             'addedSubjects' => $this->previouslyAddedSubjects($supportSubjects),
             'educationLevels' => Rapor::STUDENT_LEVELS,
-            'majorOptions' => Rapor::majorOptions(),
+            'majorOptions' => Rapor::majorChoices(),
             // Menentukan mapel mana yang ditanyakan kepada responden, mengikuti
             // jenjang dan jurusan yang dipilihnya pada biodata.
             'subjectProfiles' => Rapor::profiles($supportSubjects),

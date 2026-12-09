@@ -197,15 +197,15 @@
 
                         <div>
                             <x-input-label for="school_major">
-                                <span x-text="level === 'SMK' ? 'Rumpun Keahlian' : 'Jurusan'">Jurusan</span>
+                                Jurusan
                                 <span class="text-rose-500">*</span>
                             </x-input-label>
                             <x-search-select id="school_major" name="school_major" x-model="major" class="mt-1"
-                                             options="availableMajors.map((option) => ({ value: option, label: option }))"
+                                             options="availableMajors"
                                              placeholder="level ? '— Pilih —' : '— Pilih jenjang dulu —'"
                                              disabled="! level" />
                             <p class="mt-1 text-xs text-gray-400" x-show="level === 'SMK'" x-cloak>
-                                Pilih rumpun sesuai konsentrasi keahlian yang tercantum di rapor Anda.
+                                Sesuai konsentrasi keahlian di rapor. Ketik untuk mencari, mis. &ldquo;jaringan&rdquo;.
                             </p>
                             <x-input-error :messages="$errors->get('school_major')" class="mt-2" />
                         </div>
@@ -655,9 +655,14 @@
                         }
                     },
 
-                    /** Jurusan atau rumpun keahlian yang tersedia pada jenjang terpilih. */
+                    /** Jurusan yang tersedia pada jenjang terpilih; jurusan SMK membawa rumpunnya. */
                     get availableMajors() {
                         return this.majorOptions[this.level] ?? [];
+                    },
+
+                    /** Kelompok mapel yang cocok dengan jurusan: rumpun untuk SMK, jurusan itu sendiri untuk SMA. */
+                    get majorGroup() {
+                        return this.availableMajors.find((option) => option.value === this.major)?.group ?? this.major;
                     },
 
                     /**
@@ -684,7 +689,7 @@
 
                         return ! this.major
                             || profile.group === this.commonGroup
-                            || profile.group === this.major;
+                            || profile.group === this.majorGroup;
                     },
 
                     /** Mapel tambahan yang relevan dengan jenjang responden saja. */
@@ -700,7 +705,7 @@
 
                             return ! this.major
                                 || subject.group === this.commonGroup
-                                || subject.group === this.major;
+                                || subject.group === this.majorGroup;
                         });
                     },
 

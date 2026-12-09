@@ -251,7 +251,7 @@ class AssessmentFlowTest extends TestCase
         $this->assertCount(7, $response->viewData('likertShort'));
         $this->assertSame(7, $response->viewData('likertMax'));
 
-        $response->assertSee('skala 1 sampai 7');
+        $response->assertSee('Pilih angka 1&ndash;7', false);
     }
 
     public function test_menjawab_setinggi_mungkin_selalu_menghasilkan_seratus_persen(): void

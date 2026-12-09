@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Criteria;
 use App\Models\RiasecQuestion;
+use App\Models\Setting;
 use App\Models\StudyProgram;
 use App\Support\Riasec;
 use Illuminate\View\View;
@@ -24,6 +25,8 @@ class HomeController extends Controller
             'programs' => $programs,
             'criteria' => Criteria::query()->active()->ordered()->get(),
             'questionCount' => RiasecQuestion::query()->active()->count(),
+            'likertMin' => (int) Setting::get('likert_min'),
+            'likertMax' => (int) Setting::get('likert_max'),
             'dimensions' => Riasec::LABELS,
             'descriptions' => Riasec::DESCRIPTIONS,
         ]);

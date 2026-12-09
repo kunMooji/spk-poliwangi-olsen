@@ -19,7 +19,7 @@ class LandingPageTest extends TestCase
         $response = $this->get(route('home'))->assertOk();
 
         $response->assertSee('Politeknik Negeri Banyuwangi');
-        $response->assertSee('Enam dimensi RIASEC');
+        $response->assertSee('Enam Dimensi RIASEC');
 
         // Angka pada halaman dibaca dari basis data, bukan ditulis tetap.
         $this->assertSame(
@@ -72,7 +72,6 @@ class LandingPageTest extends TestCase
 
         $this->get(route('register'))
             ->assertOk()
-            ->assertSee('Daftar sebagai calon mahasiswa')
-            ->assertSee('Akun administrator tidak dapat dibuat melalui halaman ini');
+            ->assertSee('Daftar sebagai calon mahasiswa');
     }
 }

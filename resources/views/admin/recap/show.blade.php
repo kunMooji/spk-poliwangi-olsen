@@ -22,7 +22,7 @@
                         'Nomor HP' => $assessment->phone ?? '-',
                         'Asal Sekolah' => $assessment->school_name ?? '-',
                         'Jenjang' => $assessment->education_level ?? '-',
-                        ($assessment->education_level === 'SMK' ? 'Rumpun Keahlian' : 'Jurusan') => $assessment->school_major ?? '-',
+                        'Jurusan' => $assessment->school_major ?? '-',
                         'Tahun Lulus' => $assessment->graduation_year ?? '-',
                         'Dibuat' => $assessment->created_at->translatedFormat('d F Y, H:i'),
                         'Diselesaikan' => $assessment->completed_at?->translatedFormat('d F Y, H:i') ?? '-',

@@ -110,6 +110,7 @@ final class DecisionMatrixBuilder
         $priorityRanks = $this->priorityRanks($assessment);
         $priorityCount = count($priorityRanks);
         $unselectedScore = (float) Setting::get('unselected_priority_score');
+        $majorGroup = Rapor::majorGroup($assessment->education_level, $assessment->school_major);
 
         $matrix = [];
 
@@ -127,7 +128,7 @@ final class DecisionMatrixBuilder
                     $priorityCount,
                     $unselectedScore,
                     $assessment->education_level,
-                    $assessment->school_major,
+                    $majorGroup,
                 );
             }
 

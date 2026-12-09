@@ -89,6 +89,55 @@ final class Rapor
     }
 
     /**
+     * Pilihan jurusan pada form biodata, per jenjang.
+     *
+     * SMA memilih kelompok peminatannya langsung (IPA, IPS, …). SMK memilih
+     * konsentrasi keahlian yang tertulis di rapor, dikelompokkan per rumpun:
+     * siswa hafal jurusannya ("TKJ"), jarang hafal nama rumpunnya. Rumpunnya
+     * diturunkan lewat majorGroup() saat menyaring mapel.
+     *
+     * @return array<string, array<int, array{value: string, label: string, group: string|null}>>
+     */
+    public static function majorChoices(): array
+    {
+        $choices = array_map(
+            fn (array $groups) => array_map(fn (string $group) => ['value' => $group, 'label' => $group, 'group' => null], $groups),
+            self::majorOptions(),
+        );
+
+        $choices['SMK'] = Subject::query()
+            ->active()
+            ->where('education_level', 'SMK')
+            ->whereNotNull('group')
+            ->where('group', '!=', self::COMMON_GROUP)
+            ->orderBy('group')
+            ->ordered()
+            ->get()
+            ->map(fn (Subject $subject) => ['value' => $subject->name, 'label' => $subject->name, 'group' => $subject->group])
+            ->all();
+
+        return $choices;
+    }
+
+    /**
+     * Rumpun keahlian dari jurusan yang tersimpan, untuk dicocokkan dengan
+     * `subjects.group`. Jurusan SMA, dan data lama yang sudah menyimpan nama
+     * rumpun, dikembalikan apa adanya.
+     */
+    public static function majorGroup(?string $level, ?string $major): ?string
+    {
+        if ($level !== 'SMK' || $major === null || $major === '') {
+            return $major;
+        }
+
+        return Subject::query()
+            ->where('education_level', 'SMK')
+            ->where('name', $major)
+            ->where('group', '!=', self::COMMON_GROUP)
+            ->value('group') ?? $major;
+    }
+
+    /**
      * Jenjang dan kelompok tiap mapel, dipakai form untuk menyaring isian nilai
      * sesuai asal sekolah responden.
      *

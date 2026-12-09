@@ -471,7 +471,7 @@
                                 ],
                                 [
                                     'title' => '2. Kerjakan kuesioner minat bakat',
-                                    'body' => $questionCount.' pernyataan dengan skala 1 sampai 5. Hasilnya adalah profil kepribadian RIASEC Anda, lengkap dengan kode Holland tiga huruf.',
+                                    'body' => $questionCount.' pernyataan dengan skala '.$likertMin.' sampai '.$likertMax.'. Hasilnya adalah profil kepribadian RIASEC Anda, lengkap dengan kode Holland tiga huruf.',
                                 ],
                                 [
                                     'title' => '3. Terima peringkat & alasannya',

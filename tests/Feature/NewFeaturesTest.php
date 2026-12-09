@@ -437,10 +437,13 @@ class NewFeaturesTest extends TestCase
         $this->actingAs($this->student)
             ->postJson(route('assessments.answers.autosave', $assessment), ['answers' => [$pertanyaan->id => 4]]);
 
-        $this->actingAs($this->student)
+        // Hitungan "n jawaban" dirender Alpine dari data awal ini, bukan oleh server.
+        $saved = $this->actingAs($this->student)
             ->get(route('assessments.questionnaire', $assessment))
             ->assertOk()
-            ->assertSee('1 jawaban', false);
+            ->viewData('saved');
+
+        $this->assertEquals(4, $saved[$pertanyaan->id]);
     }
 
     public function test_autosave_milik_orang_lain_ditolak(): void

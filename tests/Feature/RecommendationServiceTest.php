@@ -668,4 +668,15 @@ class RecommendationServiceTest extends TestCase
             $this->assertGreaterThanOrEqual(2, $meta['size']);
         }
     }
+
+    public function test_jurusan_smk_dipetakan_ke_rumpunnya(): void
+    {
+        $this->assertSame('Teknologi Informasi', Rapor::majorGroup('SMK', 'Teknik Komputer dan Jaringan'));
+        // Data lama menyimpan nama rumpun; jurusan SMA memang sudah berupa kelompok.
+        $this->assertSame('Pariwisata', Rapor::majorGroup('SMK', 'Pariwisata'));
+        $this->assertSame('IPA', Rapor::majorGroup('SMA', 'IPA'));
+
+        $smk = collect(Rapor::majorChoices()['SMK'])->firstWhere('value', 'Rekayasa Perangkat Lunak');
+        $this->assertSame('Teknologi Informasi', $smk['group']);
+    }
 }
