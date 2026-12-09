@@ -1,7 +1,7 @@
 @props([
     // Nama unik tur; dipakai sebagai kunci "sudah dilihat" di localStorage.
     'id',
-    // [['target' => selector CSS|null, 'title' => ..., 'body' => ..., 'cta' => ?, 'href' => ?], ...]
+    // [['target' => selector CSS|null, 'title' => ..., 'body' => ..., 'cta' => ?, 'href' => ?, 'newTab' => ?], ...]
     // Langkah tanpa target tampil di tengah layar. Target yang tidak terlihat
     // (mis. kartu kemajuan yang disembunyikan di HP) dilewati otomatis.
     'steps' => [],
@@ -27,7 +27,7 @@
      @keydown.escape.window="active && finish()"
      @keydown.arrow-right.window="active && next()"
      @keydown.arrow-left.window="active && prev()"
-     @resize.window="active && place()"
+     @resize.window.debounce.150ms="active && show()"
      @scroll.window.passive="active && place()">
     <template x-teleport="body">
         <div x-show="active" x-cloak class="guided-tour fixed inset-0 z-[60]">
@@ -69,7 +69,7 @@
                             Kembali
                         </button>
                         <template x-if="isLast && current?.href">
-                            <a :href="current.href" @click="markSeen()"
+                            <a :href="current.href" @click="finish()" :target="current.newTab ? '_blank' : null" :rel="current.newTab ? 'noopener noreferrer' : null"
                                class="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-brand-600/20 transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-ink-900">
                                 <span x-text="current.cta || 'Mulai'"></span>
                                 <x-heroicon-o-arrow-right class="h-4 w-4" />

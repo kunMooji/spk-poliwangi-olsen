@@ -77,7 +77,11 @@ Alpine.data('guidedTour', (key, steps, mascots = {}) => ({
             }
         }
         this.place();
-        this.$nextTick(() => this.$refs.card?.focus({ preventScroll: true }));
+        // Ukur ulang setelah kartu benar-benar tampil: tinggi kartu baru diketahui di sini.
+        this.$nextTick(() => {
+            this.place();
+            this.$refs.card?.focus({ preventScroll: true });
+        });
     },
 
     place() {
@@ -99,7 +103,12 @@ Alpine.data('guidedTour', (key, steps, mascots = {}) => ({
 
         // HP: kartu selalu menempel di bawah layar supaya tidak menutupi sorotan secara acak.
         if (vw < 640) {
-            this.cardStyle = 'left:1rem;right:1rem;bottom:1rem;width:auto';
+            // Target yang mentok di dasar halaman tidak bisa digulir naik: kartu pindah ke atas.
+            const mobileCardH = this.$refs.card?.offsetHeight || 220;
+            const coversTarget = bottom > vh - mobileCardH - 24 && top > mobileCardH + 80;
+            this.cardStyle = coversTarget
+                ? 'left:1rem;right:1rem;top:4.5rem;width:auto'
+                : 'left:1rem;right:1rem;bottom:1rem;width:auto';
             return;
         }
 

@@ -34,7 +34,7 @@
             </section>
 
             {{-- Tabel peringkat --}}
-            <section x-data="{ showAllRanks: false }" class="student-panel overflow-hidden">
+            <section x-data="{ showAllRanks: false }" data-tour="result-ranking" class="student-panel overflow-hidden">
                 <div class="p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Peringkat Program Studi</h3>
@@ -208,7 +208,7 @@
                         default => 'images/artistic char.png',
                     };
                 @endphp
-                <section class="student-panel result-explanation-enter overflow-hidden">
+                <section data-tour="result-why" class="student-panel result-explanation-enter overflow-hidden">
                     <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)]">
                         <div class="p-6 sm:p-7">
                     <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
@@ -334,7 +334,7 @@
 
             {{-- Kuesioner umpan balik pengguna --}}
             @if ($feedbackFormUrl = config('services.feedback_form.url'))
-                <section class="student-panel p-6 sm:p-7">
+                <section data-tour="result-feedback" class="student-panel p-6 sm:p-7">
                     <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex items-start gap-4">
                             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-200">
@@ -375,4 +375,15 @@
             </div>
         </div>
     </div>
+
+    {{-- Panduan membaca hasil: hanya saat pemiliknya membuka hasil tes pertamanya.
+         Langkah terakhir mengajak mengisi kuesioner umpan balik bila tautannya disetel. --}}
+    @if (auth()->id() === $assessment->user_id && auth()->user()->assessments()->completed()->count() === 1)
+        @php($feedbackUrl = config('services.feedback_form.url'))
+        <x-guided-tour id="hasil" :steps="array_values(array_filter([
+            ['target' => '[data-tour=result-ranking]', 'title' => 'Peringkatmu', 'body' => 'Hasilmu sudah keluar! Ini urutan prodi yang paling cocok untukmu. Prodi pilihanmu ditandai, jadi kamu bisa lihat posisinya. Klik nama prodi untuk membuka situsnya.'],
+            ['target' => '[data-tour=result-why]', 'title' => 'Kenapa prodi ini?', 'body' => 'Bagian ini menjelaskan faktor yang paling mendorong rekomendasimu, lengkap dengan tipe minat RIASEC yang paling menonjol.'],
+            $feedbackUrl ? ['target' => '[data-tour=result-feedback]', 'title' => 'Satu langkah lagi: isi kuesioner', 'body' => 'Bantu kami menyempurnakan sistem ini dengan mengisi kuesioner singkat. Hanya beberapa menit, dan masukanmu sangat berarti.', 'cta' => 'Isi kuesioner', 'href' => $feedbackUrl, 'newTab' => true] : null,
+        ]))" />
+    @endif
 </x-app-layout>
