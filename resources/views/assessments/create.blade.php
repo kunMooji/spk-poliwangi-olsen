@@ -713,9 +713,7 @@
                     },
 
                     relevantLabel(subjectId) {
-                        return this.usedBy(subjectId)
-                            .map(({ programId, order }) => `pilihan ${order} — ${this.programNames[programId]}`)
-                            .join(', ');
+                        return 'pilihan ' + this.usedBy(subjectId).map(({ order }) => order).join(', ');
                     },
 
                     add(event) {
