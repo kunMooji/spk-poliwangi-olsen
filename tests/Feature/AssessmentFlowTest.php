@@ -565,6 +565,19 @@ class AssessmentFlowTest extends TestCase
         $this->assertDatabaseCount('assessments', 1);
     }
 
+    public function test_tes_berikutnya_memakai_biodata_dan_rapor_tes_terakhir(): void
+    {
+        $this->actingAs($this->student);
+        $this->post(route('assessments.store'), $this->biodataPayload());
+        Assessment::query()->update(['status' => 'completed']);
+
+        $this->get(route('assessments.create'))->assertOk();
+
+        $this->assertSame('SMA Negeri 1 Banyuwangi', old('school_name'));
+        $this->assertNotEmpty(old('rapor_semesters'));
+        $this->assertNull(old('priorities'));
+    }
+
     public function test_kembali_ke_prioritas_prodi_tidak_menghilangkan_jawaban_riasec_yang_sudah_tersimpan(): void
     {
         $this->actingAs($this->student);
@@ -580,7 +593,7 @@ class AssessmentFlowTest extends TestCase
 
         $this->assertDatabaseCount('assessment_answers', 5);
 
-        // Responden menekan "Kembali ke Prioritas Prodi" lalu mengirim ulang
+        // Responden menekan "Kembali ke Nilai Mapel" lalu mengirim ulang
         // formulir langkah 1-3 (mis. mengubah urutan prioritas).
         $this->post(route('assessments.store'), $this->biodataPayload());
 

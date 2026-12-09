@@ -17,6 +17,131 @@ window.Chart = Chart;
 // RIASEC agar bilah kemajuan bertambah setiap satu pernyataan dijawab.
 Alpine.store('wizard', { step: 1, fraction: 0 });
 
+/**
+ * Panduan langkah demi langkah (komponen <x-guided-tour>). Tampil sekali per
+ * pengguna per tur; tanda "sudah dilihat" disimpan di localStorage, jadi
+ * tombol "Lewati" maupun "Mengerti" sama-sama menutupnya untuk seterusnya.
+ */
+Alpine.data('guidedTour', (key, steps, mascots = {}) => ({
+    uid: `tour-${Math.random().toString(36).slice(2, 8)}`,
+    storageKey: `guided-tour:${key}`,
+    queue: [],
+    index: 0,
+    active: false,
+    rect: null,
+    cardStyle: '',
+
+    get current() { return this.queue[this.index]; },
+    get isLast() { return this.index === this.queue.length - 1; },
+    // Sapaan pakai wajah senang, penutup tertawa, di antaranya bergantian berpikir.
+    get mascot() {
+        const name = this.index === 0 ? 'senang'
+            : this.isLast ? 'tertawa'
+            : (this.index % 2 ? 'mikir' : 'mikir-duduk');
+        return mascots[name] ?? Object.values(mascots)[0] ?? null;
+    },
+
+    start() {
+        if (this.active || this.queue.length || localStorage.getItem(this.storageKey)) return;
+        // Jeda singkat: biarkan panel x-show dan animasi masuk halaman selesai dulu.
+        setTimeout(() => {
+            const visible = (selector) => {
+                const el = document.querySelector(selector);
+                return el && el.getClientRects().length > 0;
+            };
+            this.queue = steps.filter((step) => !step.target || visible(step.target));
+            if (!this.queue.length) return;
+            this.index = 0;
+            this.active = true;
+            this.show();
+        }, 450);
+    },
+
+    show() {
+        const el = this.current.target && document.querySelector(this.current.target);
+        if (el) {
+            const box = el.getBoundingClientRect();
+            const vh = window.innerHeight;
+            const cardH = this.$refs.card?.offsetHeight || 220;
+            // Bila target dan kartu muat bersama, gulir target ke atas supaya kartu bisa di bawahnya.
+            if (box.height + cardH + 120 < vh) {
+                if (box.top < 80 || box.bottom + cardH + 32 > vh) {
+                    window.scrollTo({ top: Math.max(0, window.scrollY + box.top - 88), behavior: 'instant' });
+                }
+            } else if (box.top < 80 || box.bottom > vh - 24) {
+                // Elemen tinggi: digulir ke tengah, atau ke atasnya bila lebih tinggi dari layar.
+                const top = box.height > window.innerHeight * 0.6
+                    ? window.scrollY + box.top - 96
+                    : window.scrollY + box.top - (window.innerHeight - box.height) / 2;
+                window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+            }
+        }
+        this.place();
+        this.$nextTick(() => this.$refs.card?.focus({ preventScroll: true }));
+    },
+
+    place() {
+        const el = this.current?.target && document.querySelector(this.current.target);
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const pad = 8;
+
+        if (!el) {
+            this.rect = null;
+            this.cardStyle = 'top:50%;left:50%;transform:translate(-50%,-50%)';
+            return;
+        }
+
+        const b = el.getBoundingClientRect();
+        const top = Math.max(b.top - pad, 4);
+        const bottom = Math.min(b.bottom + pad, vh - 4);
+        this.rect = { top, left: b.left - pad, width: b.width + pad * 2, height: Math.max(bottom - top, 0) };
+
+        // HP: kartu selalu menempel di bawah layar supaya tidak menutupi sorotan secara acak.
+        if (vw < 640) {
+            this.cardStyle = 'left:1rem;right:1rem;bottom:1rem;width:auto';
+            return;
+        }
+
+        const cardW = Math.min(352, vw - 32);
+        const cardH = this.$refs.card?.offsetHeight || 220;
+        const gap = 16;
+        let left = Math.min(Math.max(b.left, 16), vw - cardW - 16);
+        let y;
+        if (bottom + gap + cardH < vh - 16) y = bottom + gap;
+        else if (top - gap - cardH > 16) y = top - gap - cardH;
+        else {
+            // Target setinggi layar: taruh kartu di sampingnya bila muat.
+            y = Math.min(Math.max(top, 16), vh - cardH - 16);
+            if (b.right + pad + gap + cardW < vw - 16) left = b.right + pad + gap;
+            else if (b.left - pad - gap - cardW > 16) left = b.left - pad - gap - cardW;
+            else y = vh - cardH - 16;
+        }
+        this.cardStyle = `top:${y}px;left:${left}px`;
+    },
+
+    next() {
+        if (this.isLast) return this.finish();
+        this.index++;
+        this.show();
+    },
+
+    prev() {
+        if (this.index === 0) return;
+        this.index--;
+        this.show();
+    },
+
+    markSeen() {
+        localStorage.setItem(this.storageKey, '1');
+    },
+
+    finish() {
+        this.markSeen();
+        this.active = false;
+    },
+}));
+
 Alpine.start();
 
 /**

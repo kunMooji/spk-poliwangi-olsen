@@ -6,7 +6,7 @@
      @keydown.escape.window="open = false">
     <div class="fixed right-4 top-3 z-40 flex items-center gap-2 sm:right-6">
         <x-theme-toggle />
-        <button type="button" @click="open = true" :aria-expanded="open.toString()" aria-controls="main-navigation"
+        <button type="button" data-tour="user-menu" @click="open = true" :aria-expanded="open.toString()" aria-controls="main-navigation"
                 class="inline-flex items-center gap-2 rounded-2xl border border-black/5 bg-white/85 p-1.5 ps-3 text-ink-700 shadow-sm shadow-ink-950/10 backdrop-blur transition duration-200 ease-brand-out hover:-translate-y-0.5 hover:border-brand-500/40 focus:outline-none focus:ring-2 focus:ring-brand-500/50 dark:border-white/10 dark:bg-ink-900/85 dark:text-porcelain-100">
             <span class="hidden text-sm font-semibold sm:block">Hi, {{ Auth::user()->name }}</span>
             @if (Auth::user()->avatar)

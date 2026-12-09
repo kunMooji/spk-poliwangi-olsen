@@ -1,25 +1,30 @@
 <x-app-layout>
-    {{-- Bilah kemajuan di app bar (HP): tiap langkah yang SELESAI menambah 25%. --}}
+    {{-- Bilah kemajuan di app bar (HP): tiap langkah yang SELESAI menambah 20%. --}}
     <x-slot name="progressBar">
-        <x-assessment-progress-bar expression="(($store.wizard.step - 1) / 4) * 100" />
+        <x-assessment-progress-bar expression="(($store.wizard.step - 1) / 5) * 100" />
     </x-slot>
 
     @php
         // Langkah awal wizard mengikuti letak error validasi (kalau ada), supaya
         // pengguna yang gagal validasi langsung diarahkan ke langkah yang
         // bermasalah alih-alih selalu kembali ke langkah 1.
-        $initialStep = max(1, min(3, (int) request()->query('step', 1)));
+        $initialStep = max(1, min(4, (int) request()->query('step', 1)));
 
         $raporHasError = $errors->has('rapor_semesters')
             || collect($errors->keys())->contains(fn ($key) => str_starts_with($key, 'rapor_semesters.'));
 
         $prodiHasError = $errors->has('priorities')
-            || $errors->has('subject_scores')
-            || collect($errors->keys())->contains(fn ($key) => str_starts_with($key, 'priorities.') || str_starts_with($key, 'subject_scores.'));
+            || collect($errors->keys())->contains(fn ($key) => str_starts_with($key, 'priorities.'));
+
+        $subjectHasError = $errors->has('subject_scores')
+            || collect($errors->keys())->contains(fn ($key) => str_starts_with($key, 'subject_scores.'));
 
         $biodataFields = ['full_name', 'gender', 'phone', 'school_name', 'graduation_year', 'education_level', 'school_major'];
         $biodataHasError = collect($biodataFields)->contains(fn ($field) => $errors->has($field));
 
+        if ($subjectHasError) {
+            $initialStep = 4;
+        }
         if ($prodiHasError) {
             $initialStep = 3;
         }
@@ -195,15 +200,10 @@
                                 <span x-text="level === 'SMK' ? 'Rumpun Keahlian' : 'Jurusan'">Jurusan</span>
                                 <span class="text-rose-500">*</span>
                             </x-input-label>
-                            <div class="relative mt-1">
-                                <select id="school_major" name="school_major" x-model="major" :disabled="! level"
-                                        class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 disabled:bg-gray-100 disabled:text-gray-400 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:disabled:bg-gray-800">
-                                    <option value="" x-text="level ? '— Pilih —' : '— Pilih jenjang dulu —'">— Pilih jenjang dulu —</option>
-                                    <template x-for="option in availableMajors" :key="option">
-                                        <option :value="option" x-text="option"></option>
-                                    </template>
-                                </select>
-                            </div>
+                            <x-search-select id="school_major" name="school_major" x-model="major" class="mt-1"
+                                             options="availableMajors.map((option) => ({ value: option, label: option }))"
+                                             placeholder="level ? '— Pilih —' : '— Pilih jenjang dulu —'"
+                                             disabled="! level" />
                             <p class="mt-1 text-xs text-gray-400" x-show="level === 'SMK'" x-cloak>
                                 Pilih rumpun sesuai konsentrasi keahlian yang tercantum di rapor Anda.
                             </p>
@@ -237,11 +237,8 @@
                     </div>
                 </section>
 
-                {{-- Langkah 3: pemilihan program studi & nilai mapel pendukung --}}
-                <div x-show="$store.wizard.step === 3" x-cloak data-step-panel="3" class="space-y-6">
-
-                    {{-- Prioritas prodi --}}
-                    <section class="rounded-2xl border border-brand-100 bg-white p-5 shadow-sm shadow-ink-950/5 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-black/10 sm:p-6">
+                {{-- Langkah 3: pemilihan program studi --}}
+                    <section x-show="$store.wizard.step === 3" x-cloak data-step-panel="3" data-tour="priorities" class="rounded-2xl border border-brand-100 bg-white p-5 shadow-sm shadow-ink-950/5 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-black/10 sm:p-6">
                         <div class="flex items-center gap-3">
                             <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100 sm:text-lg">Urutan Prioritas Program Studi</h3>
                         </div>
@@ -351,8 +348,8 @@
                         </div>
                     </section>
 
-                    {{-- Komponen kedua SNBP: nilai mapel pendukung prodi --}}
-                    <section class="rounded-2xl border border-brand-100 bg-white p-5 shadow-sm shadow-ink-950/5 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-black/10 sm:p-6">
+                    {{-- Langkah 4: komponen kedua SNBP, nilai mapel pendukung prodi --}}
+                    <section x-show="$store.wizard.step === 4" x-cloak data-step-panel="4" data-tour="support-subjects" class="rounded-2xl border border-brand-100 bg-white p-5 shadow-sm shadow-ink-950/5 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-black/10 sm:p-6">
                         <div class="flex items-center gap-3">
                             <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100 sm:text-lg">Nilai Mata Pelajaran Pendukung</h3>
                         </div>
@@ -369,7 +366,7 @@
 
                         <p class="mt-3 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-300"
                            x-show="level && selectedPrograms.length === 0" x-cloak>
-                            Pilih <strong>program studi prioritas</strong> di atas untuk menampilkan mata pelajaran
+                            Pilih <strong>program studi prioritas</strong> pada langkah sebelumnya untuk menampilkan mata pelajaran
                             pendukungnya.
                         </p>
 
@@ -422,20 +419,16 @@
                                     <label class="text-sm text-gray-500 dark:text-gray-400" for="add_subject">
                                         Mata pelajaran Anda tidak ada di daftar?
                                     </label>
-                                    <select id="add_subject" @change="add($event)"
-                                            class="rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-                                        <option value="">— Tambahkan mata pelajaran —</option>
-                                        <template x-for="subject in availableExtraSubjects" :key="subject.id">
-                                            <option :value="subject.id" :data-name="subject.name" x-text="subject.name"></option>
-                                        </template>
-                                    </select>
+                                    <x-search-select id="add_subject" reset class="w-full sm:w-72"
+                                                     options="availableExtraSubjects.map((subject) => ({ value: subject.id, label: subject.name }))"
+                                                     placeholder="'— Tambahkan mata pelajaran —'"
+                                                     x-on:picked="add($event.detail)" />
                                 </div>
                             </template>
                         @endif
 
                         <x-input-error :messages="$errors->get('subject_scores')" class="mt-3" />
                     </section>
-                </div>
 
                 <div class="mt-6 flex items-center justify-between gap-3">
                     <div>
@@ -451,12 +444,12 @@
                         </button>
                     </div>
 
-                    <button type="button" @click="nextStep()" x-show="$store.wizard.step < 3"
+                    <button type="button" data-tour="wizard-next" @click="nextStep()" x-show="$store.wizard.step < 4"
                             class="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">
                         Lanjut
                         <x-heroicon-o-arrow-right class="h-4 w-4" />
                     </button>
-                    <button type="submit" x-show="$store.wizard.step === 3" x-cloak
+                    <button type="submit" data-tour="wizard-submit" x-show="$store.wizard.step === 4" x-cloak
                             class="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">
                         Lanjut ke Kuesioner
                         <x-heroicon-o-arrow-right class="h-4 w-4" />
@@ -592,22 +585,33 @@
                     },
 
                     onSubmit(event) {
-                        // Enter pada langkah 1-2 tidak boleh mengirim formulir; lanjutkan saja.
-                        if (this.$store.wizard.step < 3) {
+                        // Enter sebelum langkah terakhir tidak boleh mengirim formulir; lanjutkan saja.
+                        if (this.$store.wizard.step < 4) {
                             event.preventDefault();
                             this.nextStep();
                             return;
                         }
 
-                        if (this.selectedPrograms.length < this.minPriorities) {
+                        if (! this.prioritiesComplete()) {
                             event.preventDefault();
-                            this.priorityError = `Pilih minimal ${this.minPriorities} program studi.`;
-                            const firstEmpty = this.priorities.findIndex((id, i) => i < this.minPriorities && ! id);
-                            document.getElementById(`priority_${firstEmpty}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                             return;
                         }
 
                         this.saveDraft(event);
+                    },
+
+                    /** Langkah nilai mapel baru boleh dibuka setelah prodi minimal terpilih. */
+                    prioritiesComplete() {
+                        if (this.selectedPrograms.length >= this.minPriorities) {
+                            return true;
+                        }
+
+                        this.$store.wizard.step = 3;
+                        this.priorityError = `Pilih minimal ${this.minPriorities} program studi.`;
+                        const firstEmpty = this.priorities.findIndex((id, i) => i < this.minPriorities && ! id);
+                        this.$nextTick(() => document.getElementById(`priority_${firstEmpty}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+
+                        return false;
                     },
 
                     saveDraft(event) {
@@ -634,7 +638,11 @@
                             return;
                         }
 
-                        if (this.$store.wizard.step < 3) {
+                        if (this.$store.wizard.step === 3 && ! this.prioritiesComplete()) {
+                            return;
+                        }
+
+                        if (this.$store.wizard.step < 4) {
                             this.$store.wizard.step++;
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         }
@@ -716,17 +724,14 @@
                         return 'pilihan ' + this.usedBy(subjectId).map(({ order }) => order).join(', ');
                     },
 
-                    add(event) {
-                        const option = event.target.selectedOptions[0];
-                        const id = Number(event.target.value);
-
-                        event.target.value = '';
+                    add({ value, label }) {
+                        const id = Number(value);
 
                         if (! id || this.added.some((subject) => subject.id === id)) {
                             return;
                         }
 
-                        this.added.push({ id, name: option.dataset.name, score: '' });
+                        this.added.push({ id, name: label, score: '' });
                     },
 
                     remove(id) {
@@ -736,4 +741,24 @@
             }
         </script>
     @endpush
+
+    {{-- Panduan per langkah wizard untuk yang belum pernah menyelesaikan tes;
+         tiap tur baru muncul saat langkahnya pertama kali dibuka. --}}
+    @if (auth()->user()->assessments()->completed()->doesntExist())
+        <x-guided-tour id="tes-biodata" when="$store.wizard.step === 1" :steps="[
+            ['target' => '[data-tour=assessment-progress]', 'title' => 'Tes ini ada 5 langkah', 'body' => 'Biodata, nilai rapor, prioritas prodi, nilai mapel pendukung, lalu kuesioner RIASEC. Kartu ini menunjukkan posisimu sekarang.'],
+            ['target' => '[data-step-panel=\'1\']', 'title' => 'Langkah 1: isi biodata', 'body' => 'Lengkapi data dirimu. Jenjang dan jurusan sekolah penting, karena menentukan mata pelajaran yang ditanyakan nanti.'],
+            ['target' => '[data-tour=wizard-next]', 'title' => 'Lanjut kalau sudah lengkap', 'body' => 'Tekan Lanjut untuk pindah ke langkah berikutnya. Kolom yang belum lengkap akan ditandai, dan kamu bisa kembali ke langkah sebelumnya kapan saja.', 'cta' => 'Mulai isi'],
+        ]" />
+        <x-guided-tour id="tes-rapor" when="$store.wizard.step === 2" :steps="[
+            ['target' => '[data-step-panel=\'2\']', 'title' => 'Langkah 2: nilai rapor', 'body' => 'Tulis rata-rata nilai semua mata pelajaran di tiap semester, skala 0 sampai 100. Pakai koma untuk desimal, misalnya 82,5.', 'cta' => 'Mengerti'],
+        ]" />
+        <x-guided-tour id="tes-prodi" when="$store.wizard.step === 3" :steps="[
+            ['target' => '[data-tour=priorities]', 'title' => 'Langkah 3: pilih prodi impian', 'body' => 'Urutkan prodi dari yang paling kamu minati. Prioritas 1 mendapat skor minat tertinggi.', 'cta' => 'Mengerti'],
+        ]" />
+        <x-guided-tour id="tes-mapel" when="$store.wizard.step === 4" :steps="[
+            ['target' => '[data-tour=support-subjects]', 'title' => 'Langkah 4: nilai mapel pendukung', 'body' => 'Isi nilai mapel yang mendukung prodi pilihanmu. Kosongkan kalau tidak ada di rapor; nilainya diganti rerata rapor, bukan nol.'],
+            ['target' => '[data-tour=wizard-submit]', 'title' => 'Berikutnya: kuesioner RIASEC', 'body' => 'Setelah ini kamu menjawab pernyataan tentang minat dan kepribadianmu. Itu langkah terakhir sebelum hasil keluar.', 'cta' => 'Siap'],
+        ]" />
+    @endif
 </x-app-layout>

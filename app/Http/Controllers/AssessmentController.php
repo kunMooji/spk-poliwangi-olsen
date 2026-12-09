@@ -59,6 +59,18 @@ class AssessmentController extends Controller
             $request->session()->flashInput($this->resumeInput($unfinished));
         }
 
+        // Tes berikutnya: biodata & nilai rapor diambil dari tes terakhir supaya
+        // tidak diketik ulang. Prioritas prodi sengaja dikosongkan untuk dipilih lagi.
+        if (! $unfinished && ! $request->session()->hasOldInput()) {
+            $previous = $request->user()->assessments()->latest()->first();
+
+            if ($previous) {
+                $request->session()->flashInput(
+                    collect($this->resumeInput($previous))->except('priorities')->all()
+                );
+            }
+        }
+
         $programs = StudyProgram::query()->active()->with('supportSubjects')->orderBy('name')->get();
         $supportSubjects = Rapor::supportSubjects();
         $extraSubjects = Rapor::selectableExtraSubjects();

@@ -14,7 +14,8 @@
         1 => 'Biodata',
         2 => 'Nilai Rapor',
         3 => 'Prioritas Prodi',
-        4 => 'Kepribadian (RIASEC)',
+        4 => 'Nilai Mapel Pendukung',
+        5 => 'Kepribadian (RIASEC)',
     ];
     $total = count($steps);
 
@@ -37,7 +38,7 @@
     kemajuan di dalam step tersebut supaya persentasenya tetap naik
     seiring soal yang dijawab, bukan diam di satu angka.
 --}}
-<div x-data="{}" class="{{ $hideOnMobile ? 'hidden lg:flex' : 'flex' }} min-h-[30rem] w-full flex-col rounded-2xl border border-brand-100 bg-white p-6 shadow-sm shadow-ink-950/5 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-black/10 lg:sticky {{ $stickyTop }} lg:h-[calc(100vh-6rem)] lg:w-full">
+<div x-data="{}" data-tour="assessment-progress" class="{{ $hideOnMobile ? 'hidden lg:flex' : 'flex' }} min-h-[30rem] w-full flex-col rounded-2xl border border-brand-100 bg-white p-6 shadow-sm shadow-ink-950/5 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-black/10 lg:sticky {{ $stickyTop }} lg:h-[calc(100vh-6rem)] lg:w-full">
 
     <div class="flex items-center justify-between">
         <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100">
@@ -131,10 +132,10 @@
                 <div class="min-w-0 pb-5">
                     @if ($reactive)
                         {{--
-                            Semua langkah 1-3 berbagi satu Alpine scope dengan
+                            Semua langkah 1-4 berbagi satu Alpine scope dengan
                             formulirnya (create.blade.php), jadi berpindah
                             langkah cukup mengganti $store.wizard.step — tidak
-                            ada reload, tidak ada data yang hilang. Langkah 4
+                            ada reload, tidak ada data yang hilang. Langkah 5
                             (RIASEC) sengaja tidak ikut diklik di sini karena
                             butuh ID sesi tes yang baru ada setelah formulir
                             ini disimpan.

@@ -706,3 +706,29 @@ html.lenis body {
 table td span.rounded-full {
     white-space: nowrap;
 }
+
+/* Panduan pengguna baru (<x-guided-tour>): bayangan raksasa di sekeliling
+   sorotan menjadi tirai gelap, sehingga hanya elemen yang dijelaskan yang
+   tetap terang. Sorotan dan kartu meluncur ke target berikutnya. */
+.guided-tour-spot {
+    box-shadow: 0 0 0 200vmax rgb(4 12 22 / 0.68);
+    transition: top 380ms cubic-bezier(0.32, 0.72, 0, 1), left 380ms cubic-bezier(0.32, 0.72, 0, 1),
+        width 380ms cubic-bezier(0.32, 0.72, 0, 1), height 380ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.guided-tour-card {
+    transition: top 380ms cubic-bezier(0.32, 0.72, 0, 1), left 380ms cubic-bezier(0.32, 0.72, 0, 1);
+    animation: guided-tour-in 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes guided-tour-in {
+    from { opacity: 0; translate: 0 6px; scale: 0.98; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guided-tour-spot,
+    .guided-tour-card {
+        transition: none;
+        animation: none;
+    }
+}
