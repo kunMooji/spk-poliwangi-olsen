@@ -33,7 +33,7 @@ git push
 cd ~/spk-prod-poliwangi-olsen && ./deploy.sh
 ```
 
-Harus berakhir dengan `Deploy selesai`. Skrip ini: `git pull`, `php artisan migrate --force`, `php artisan optimize:clear`, lalu menyalin `public/` ke `public_html/` (tanpa `index.php` dan `storage`).
+Harus berakhir dengan `Deploy selesai`. Skrip ini: `git pull`, `php artisan migrate --force`, `php artisan optimize:clear`, `php artisan optimize` (cache config, route, view), lalu menyalin `public/` ke `public_html/` (tanpa `index.php` dan `storage`).
 
 ### 3. Cek
 
@@ -45,7 +45,8 @@ Buka situs dengan **Ctrl + F5**.
 |---|---|
 | Ubah tampilan/CSS/JS | `npm run build` sebelum commit. Server tidak punya Node, memakai `public/build` dari git |
 | Tambah/ubah paket Composer | `vendor/` tidak ikut git dan Composer tidak jalan di server. Upload ulang `vendor` (zip, lalu extract di File Manager) |
-| Ubah `.env` di server | `php artisan optimize:clear` |
+| Ubah `.env` di server | `php artisan optimize:clear && php artisan optimize`. Config di-cache, jadi perubahan `.env` tidak terbaca sebelum perintah ini (atau `./deploy.sh`) dijalankan |
+| Pakai `env()` di kode baru | Hanya boleh di dalam folder `config/`. Di luar itu nilainya `null` karena config di-cache. Pakai `config('...')` |
 | File di server bentrok saat `git pull` ("untracked files would be overwritten") | Hapus file yang disebut, lalu ulangi `./deploy.sh` |
 | Terminal cPanel putus | Klik Reconnect, lalu `cd ~/spk-prod-poliwangi-olsen` |
 
