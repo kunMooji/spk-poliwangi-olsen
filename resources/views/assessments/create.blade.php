@@ -48,9 +48,6 @@
             <section class="mobile-flat relative shrink-0 rounded-[1.75rem] border border-brand-100 bg-[radial-gradient(circle_at_86%_0%,rgba(179,227,236,.65),transparent_28%),linear-gradient(135deg,#ffffff,#eff9fb)] p-6 shadow-xl shadow-ink-950/5 dark:border-white/10 dark:bg-[radial-gradient(circle_at_78%_7%,rgba(27,137,163,.30),transparent_24%),linear-gradient(135deg,#071b29,#0b1627_55%,#14243a)] dark:shadow-2xl dark:shadow-ink-950/20 sm:p-8">
                 <div class="relative flex flex-wrap items-center justify-between gap-6">
                     <div class="flex items-start gap-4">
-                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
-                            <x-heroicon-o-user-group class="h-6 w-6" />
-                        </span>
                         <div>
                             <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100">
                                 Biodata, Nilai Rapor &amp; Prioritas Prodi
@@ -122,22 +119,16 @@
                 {{-- Langkah 1: Biodata --}}
                 <section x-show="$store.wizard.step === 1" x-cloak data-step-panel="1"
                          class="rounded-2xl border border-brand-100 bg-white p-6 shadow-sm shadow-ink-950/5 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-black/10">
-                    <div class="flex items-center gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
-                            <x-heroicon-o-user class="h-5 w-5" />
-                        </span>
-                        <div>
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Biodata</h3>
-                            <p class="text-sm text-gray-500 dark:text-gray-400">Data ini muncul pada lembar hasil tes Anda.</p>
-                        </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Biodata</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Data ini muncul pada lembar hasil tes Anda.</p>
                     </div>
 
                     <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <div class="sm:col-span-2">
                             <x-input-label for="full_name">Nama Lengkap <span class="text-rose-500">*</span></x-input-label>
                             <div class="relative mt-1">
-                                <x-heroicon-o-user class="pointer-events-none absolute inset-y-0 left-3 my-auto h-4 w-4 text-gray-400" />
-                                <x-text-input id="full_name" name="full_name" type="text" class="block w-full pl-9"
+                                <x-text-input id="full_name" name="full_name" type="text" class="block w-full"
                                               :value="old('full_name', auth()->user()->name)" required autofocus />
                             </div>
                             <x-input-error :messages="$errors->get('full_name')" class="mt-2" />
@@ -146,9 +137,8 @@
                         <div>
                             <x-input-label for="gender">Jenis Kelamin <span class="text-rose-500">*</span></x-input-label>
                             <div class="relative mt-1">
-                                <x-heroicon-o-identification class="pointer-events-none absolute inset-y-0 left-3 my-auto h-4 w-4 text-gray-400" />
                                 <select id="gender" name="gender"
-                                        class="block w-full rounded-lg border-gray-300 pl-9 shadow-sm focus:border-brand-500 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
+                                        class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                                     <option value="">— Pilih —</option>
                                     <option value="L" @selected(old('gender') === 'L')>Laki-laki</option>
                                     <option value="P" @selected(old('gender') === 'P')>Perempuan</option>
@@ -160,8 +150,7 @@
                         <div>
                             <x-input-label for="phone">Nomor HP <span class="text-rose-500">*</span></x-input-label>
                             <div class="relative mt-1">
-                                <x-heroicon-o-phone class="pointer-events-none absolute inset-y-0 left-3 my-auto h-4 w-4 text-gray-400" />
-                                <x-text-input id="phone" name="phone" type="text" class="block w-full pl-9"
+                                <x-text-input id="phone" name="phone" type="text" class="block w-full"
                                               :value="old('phone')" placeholder="08xxxxxxxxxx" />
                             </div>
                             <x-input-error :messages="$errors->get('phone')" class="mt-2" />
@@ -170,8 +159,7 @@
                         <div>
                             <x-input-label for="school_name">Asal Sekolah <span class="text-rose-500">*</span></x-input-label>
                             <div class="relative mt-1">
-                                <x-heroicon-o-building-library class="pointer-events-none absolute inset-y-0 left-3 my-auto h-4 w-4 text-gray-400" />
-                                <x-text-input id="school_name" name="school_name" type="text" class="block w-full pl-9"
+                                <x-text-input id="school_name" name="school_name" type="text" class="block w-full"
                                               :value="old('school_name')" placeholder="SMA Negeri 1 Banyuwangi" />
                             </div>
                             <x-input-error :messages="$errors->get('school_name')" class="mt-2" />
@@ -180,8 +168,7 @@
                         <div>
                             <x-input-label for="graduation_year">Tahun Lulus <span class="text-rose-500">*</span></x-input-label>
                             <div class="relative mt-1">
-                                <x-heroicon-o-calendar class="pointer-events-none absolute inset-y-0 left-3 my-auto h-4 w-4 text-gray-400" />
-                                <x-text-input id="graduation_year" name="graduation_year" type="number" class="block w-full pl-9"
+                                <x-text-input id="graduation_year" name="graduation_year" type="number" class="block w-full"
                                               :value="old('graduation_year', date('Y'))" min="2000" max="{{ date('Y') + 1 }}" />
                             </div>
                             <x-input-error :messages="$errors->get('graduation_year')" class="mt-2" />
@@ -191,10 +178,9 @@
                             <x-input-label for="education_level">Jenjang Sekolah <span class="text-rose-500">*</span></x-input-label>
                             {{-- Jurusan dikosongkan saat jenjang berganti: pilihan SMA tidak berlaku di SMK. --}}
                             <div class="relative mt-1">
-                                <x-heroicon-o-academic-cap class="pointer-events-none absolute inset-y-0 left-3 my-auto h-4 w-4 text-gray-400" />
                                 <select id="education_level" name="education_level" x-model="level" required
                                         x-init="$watch('level', () => { major = '' })"
-                                        class="block w-full rounded-lg border-gray-300 pl-9 shadow-sm focus:border-brand-500 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
+                                        class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                                     <option value="">— Pilih —</option>
                                     @foreach ($educationLevels as $value => $label)
                                         <option value="{{ $value }}">{{ $label }}</option>
@@ -210,9 +196,8 @@
                                 <span class="text-rose-500">*</span>
                             </x-input-label>
                             <div class="relative mt-1">
-                                <x-heroicon-o-book-open class="pointer-events-none absolute inset-y-0 left-3 my-auto h-4 w-4 text-gray-400" />
                                 <select id="school_major" name="school_major" x-model="major" :disabled="! level"
-                                        class="block w-full rounded-lg border-gray-300 pl-9 shadow-sm focus:border-brand-500 focus:ring-brand-500 disabled:bg-gray-100 disabled:text-gray-400 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:disabled:bg-gray-800">
+                                        class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 disabled:bg-gray-100 disabled:text-gray-400 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:disabled:bg-gray-800">
                                     <option value="" x-text="level ? '— Pilih —' : '— Pilih jenjang dulu —'">— Pilih jenjang dulu —</option>
                                     <template x-for="option in availableMajors" :key="option">
                                         <option :value="option" x-text="option"></option>
@@ -230,18 +215,13 @@
                 {{-- Langkah 2: Komponen pertama SNBP — rerata rapor seluruh mapel per semester --}}
                 <section x-show="$store.wizard.step === 2" x-cloak data-step-panel="2"
                          class="rounded-2xl border border-brand-100 bg-white p-6 shadow-sm shadow-ink-950/5 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-black/10">
-                    <div class="flex items-center gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
-                            <x-heroicon-o-chart-bar class="h-5 w-5" />
-                        </span>
-                        <div>
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Rerata Rapor per Semester</h3>
-                            <p class="text-sm text-gray-500 dark:text-gray-400">
-                                Masukkan nilai rata-rata <strong>seluruh mata pelajaran</strong> pada setiap semester,
-                                skala 0&ndash;100. Semester terakhir memang tidak diminta &mdash; SNBP memeringkat
-                                berdasarkan semua semester kecuali yang terakhir.
-                            </p>
-                        </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Rerata Rapor per Semester</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            Masukkan nilai rata-rata <strong>seluruh mata pelajaran</strong> pada setiap semester,
+                            skala 0&ndash;100. Semester terakhir memang tidak diminta &mdash; SNBP memeringkat
+                            berdasarkan semua semester kecuali yang terakhir.
+                        </p>
                     </div>
 
                     <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-5">
@@ -263,9 +243,6 @@
                     {{-- Prioritas prodi --}}
                     <section class="rounded-2xl border border-brand-100 bg-white p-5 shadow-sm shadow-ink-950/5 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-black/10 sm:p-6">
                         <div class="flex items-center gap-3">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400 sm:h-10 sm:w-10">
-                                <x-heroicon-o-list-bullet class="h-5 w-5" />
-                            </span>
                             <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100 sm:text-lg">Urutan Prioritas Program Studi</h3>
                         </div>
                         <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
@@ -377,9 +354,6 @@
                     {{-- Komponen kedua SNBP: nilai mapel pendukung prodi --}}
                     <section class="rounded-2xl border border-brand-100 bg-white p-5 shadow-sm shadow-ink-950/5 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-black/10 sm:p-6">
                         <div class="flex items-center gap-3">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400 sm:h-10 sm:w-10">
-                                <x-heroicon-o-book-open class="h-5 w-5" />
-                            </span>
                             <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100 sm:text-lg">Nilai Mata Pelajaran Pendukung</h3>
                         </div>
                         <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
